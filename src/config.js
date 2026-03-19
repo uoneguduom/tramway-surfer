@@ -5,8 +5,9 @@ export const MAP_START = -10;
 export const LINE_WIDTH = 4;
 
 // Rules
-export const SPEED = 10;
+export const SPEED = 20;
 export const GRAVITY = 20;
+export const Y_VELOCITY = 12;
 
 // Player
 export const STAND_PLAYER_HEIGTH = 1.7;

@@ -7,6 +7,8 @@ import {
   ROLL_TIME,
   LINE_WIDTH,
   MAP_WIDTH,
+  SPEED,
+  Y_VELOCITY,
 } from "./config";
 
 export default class Player extends THREE.Object3D {
@@ -17,6 +19,7 @@ export default class Player extends THREE.Object3D {
     this.isRolling = false;
     this.velocityY = 0;
     this.velocityX = 0;
+
     const geometry = new THREE.BoxGeometry(
       PLAYER_WIDTH,
       STAND_PLAYER_HEIGTH,
@@ -52,36 +55,7 @@ export default class Player extends THREE.Object3D {
     });
   }
 
-  animate(timeElapsedSinceLastFrame) {
-    if (this.position.y <= STAND_PLAYER_HEIGTH / 2) {
-      this.position.y = STAND_PLAYER_HEIGTH / 2;
-      this.velocityY = 0;
-      this.isJumping = false;
-    } else {
-      this.velocityY -= GRAVITY * timeElapsedSinceLastFrame;
-      this.position.y += this.velocityY * timeElapsedSinceLastFrame;
-    }
-
-    this.position.x += this.velocityX * timeElapsedSinceLastFrame;
-    if (
-      this.isRolling &&
-      Date.now() - this.isRollingSince >= ROLL_TIME * 1000
-    ) {
-      this.run();
-    }
-
-    this.points = [];
-    for (
-      let point = Math.floor(-MAP_WIDTH / 2) + 1;
-      point <= Math.floor(MAP_WIDTH / 2);
-      point++
-    ) {
-      if (Math.abs(this.position.x - point * LINE_WIDTH) < 0.1) {
-        this.velocityX = 0
-      }
-    };
-  }
-
+  
   run() {
     this.mesh.geometry.dispose();
     this.mesh.geometry = new THREE.BoxGeometry(
@@ -96,7 +70,7 @@ export default class Player extends THREE.Object3D {
   jump() {
     if (!this.isJumping) {
       this.position.y += 0.1;
-      this.velocityY += 10;
+      this.velocityY += Y_VELOCITY;
       this.isJumping = true;
       if (this.isRolling) {
         this.run();
@@ -115,12 +89,50 @@ export default class Player extends THREE.Object3D {
       );
       this.mesh.position.y = -ROLLING_PLAYER_HEIGTH / 2;
       this.isRolling = true;
-      this.velocityY += -8;
+      this.velocityY -=  Y_VELOCITY;
     }
   }
 
   strafe(direction) {
     this.velocityX = 0;
-    this.velocityX += direction * 10;
+    this.velocityX += direction * 20;
+  }
+
+  animate(timeElapsedSinceLastFrame) {
+    if (this.position.y <= STAND_PLAYER_HEIGTH / 2) {
+      this.position.y = STAND_PLAYER_HEIGTH / 2;
+      this.velocityY = 0;
+      this.isJumping = false;
+    } else {
+      this.velocityY -= GRAVITY * timeElapsedSinceLastFrame;
+      this.position.y += this.velocityY * timeElapsedSinceLastFrame;
+    }
+  
+    this.position.x += this.velocityX * timeElapsedSinceLastFrame;
+    if (
+      this.isRolling &&
+      Date.now() - this.isRollingSince >= ROLL_TIME * 1000
+    ) {
+      this.run();
+    }
+  
+    this.points = [];
+    for (
+      let point = Math.floor(-MAP_WIDTH / 2) + 1;
+      point <= Math.floor(MAP_WIDTH / 2);
+      point++
+    ) {
+      if (Math.abs(this.position.x - point * LINE_WIDTH) < 0.1) {
+        this.velocityX = 0
+      }
+    };
+    if (this.position.x <= -MAP_WIDTH*LINE_WIDTH/2 + PLAYER_WIDTH/2) {
+      this.velocityX = 0;
+      this.velocityX += 10;
+    }
+    if (this.position.x >= MAP_WIDTH*LINE_WIDTH/2 - PLAYER_WIDTH/2) {
+      this.velocityX = 0;
+      this.velocityX += -10;
+    }
   }
 }

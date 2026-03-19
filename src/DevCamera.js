@@ -12,8 +12,8 @@ export default class DevCamera {
 
     const controls = new OrbitControls(camera, renderer.domElement);
 
-    camera.position.z = -4
-    camera.position.y = 4
+    camera.position.z = -8
+    camera.position.y = 8
     controls.update()
 
     this.camera = camera
