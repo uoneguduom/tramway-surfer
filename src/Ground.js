@@ -7,7 +7,6 @@ export default class Ground {
     for (let line = Math.floor(-MAP_WIDTH/2) + 1; line <= Math.floor(MAP_WIDTH/2); line++) {
         this.lines.push(new GroundLine(scene, assets, LINE_WIDTH * line))
     }
-    
   }
 
   animate(timeElapsedSinceLastFrame, scene) {

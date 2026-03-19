@@ -1,5 +1,14 @@
-export const MAP_WIDTH = 5; // impaire
-export const MAP_END = 15;
-export const MAP_START = -3;
-export const LINE_WIDTH = 3; 
+// Map
+export const MAP_WIDTH = 3; // impaire
+export const MAP_END = 35;
+export const MAP_START = -10;
+export const LINE_WIDTH = 4; 
+
+// Rules
 export const SPEED = 10;
+export const GRAVITY = 16
+
+// Player
+export const STAND_PLAYER_HEIGTH = 1.7
+export const ROLLING_PLAYER_HEIGTH = 1
+export const PLAYER_WIDTH = 1

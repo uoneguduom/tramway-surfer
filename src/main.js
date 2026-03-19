@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import DevCamera from './DevCamera'
 import Ground from "./Ground.js"
+import Player from "./Player.js";
 
 const gltfLoader = new GLTFLoader()
 const textureLoader = new THREE.TextureLoader()
@@ -11,23 +12,23 @@ async function loadAssets() {
     rails: await textureLoader.loadAsync("/assets/sprites/rails.png")
   }
 }
-console.log("avant")
 const assets = await loadAssets()
-console.log("après")
 
 // Create scene, camera, and renderer
+
 const scene = new THREE.Scene();
+
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement); // On ajoute l'élément DOM du renderer à la page HTML
 
 const axesHelper = new THREE.AxesHelper( 5 );
 scene.add( axesHelper );
 
-const renderer = new THREE.WebGLRenderer();
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement); // On ajoute l'élément DOM du renderer à la page HTML
-
 const devCamera = new DevCamera(renderer)
 
 const ground = new Ground(scene, assets)
+const player = new Player(scene)
 
 // Create a light
 const light = new THREE.DirectionalLight(0xffffff, 5); // Create the light
@@ -47,6 +48,7 @@ function animate(timeElapsedSinceBeginning) {
   lastFrameTime = timeElapsedSinceBeginning;
 
   ground.animate(timeElapsedSinceLastFrame, scene)
+  player.animate(timeElapsedSinceLastFrame)
 
   devCamera.controls.update();
   renderer.render(scene, devCamera.camera); // Render the scene
