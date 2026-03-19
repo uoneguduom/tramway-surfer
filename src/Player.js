@@ -1,12 +1,22 @@
 import * as THREE from "three";
-import { PLAYER_WIDTH, STAND_PLAYER_HEIGTH, GRAVITY } from "./config";
+import {
+  PLAYER_WIDTH,
+  STAND_PLAYER_HEIGTH,
+  GRAVITY,
+  ROLLING_PLAYER_HEIGTH,
+  ROLL_TIME,
+  LINE_WIDTH,
+  MAP_WIDTH,
+} from "./config";
 
 export default class Player extends THREE.Object3D {
   constructor(scene) {
     super();
     this.scene = scene;
-    this.canJump = true;
-    this.velocity = 0;
+    this.isJumping = false;
+    this.isRolling = false;
+    this.velocityY = 0;
+    this.velocityX = 0;
     const geometry = new THREE.BoxGeometry(
       PLAYER_WIDTH,
       STAND_PLAYER_HEIGTH,
@@ -15,8 +25,8 @@ export default class Player extends THREE.Object3D {
     const material = new THREE.MeshStandardMaterial({
       color: "rgb(235, 64, 52)",
     });
-    const mesh = new THREE.Mesh(geometry, material);
-    this.add(mesh);
+    this.mesh = new THREE.Mesh(geometry, material);
+    this.add(this.mesh);
     this.position.y = STAND_PLAYER_HEIGTH / 2;
     scene.add(this);
 
@@ -27,13 +37,15 @@ export default class Player extends THREE.Object3D {
           break;
         }
         case "KeyS": {
-          this.roll()
+          this.roll();
           break;
         }
         case "KeyD": {
+          this.strafe(-1);
           break;
         }
         case "KeyA": {
+          this.strafe(1);
           break;
         }
       }
@@ -43,24 +55,72 @@ export default class Player extends THREE.Object3D {
   animate(timeElapsedSinceLastFrame) {
     if (this.position.y <= STAND_PLAYER_HEIGTH / 2) {
       this.position.y = STAND_PLAYER_HEIGTH / 2;
-      this.velocity = 0;
-      this.canJump = true;
+      this.velocityY = 0;
+      this.isJumping = false;
     } else {
-      this.velocity -= GRAVITY * timeElapsedSinceLastFrame;
-      this.position.y += this.velocity * timeElapsedSinceLastFrame;
+      this.velocityY -= GRAVITY * timeElapsedSinceLastFrame;
+      this.position.y += this.velocityY * timeElapsedSinceLastFrame;
     }
+
+    this.position.x += this.velocityX * timeElapsedSinceLastFrame;
+    if (
+      this.isRolling &&
+      Date.now() - this.isRollingSince >= ROLL_TIME * 1000
+    ) {
+      this.run();
+    }
+
+    this.points = [];
+    for (
+      let point = Math.floor(-MAP_WIDTH / 2) + 1;
+      point <= Math.floor(MAP_WIDTH / 2);
+      point++
+    ) {
+      if (Math.abs(this.position.x - point * LINE_WIDTH) < 0.1) {
+        this.velocityX = 0
+      }
+    };
+  }
+
+  run() {
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = new THREE.BoxGeometry(
+      PLAYER_WIDTH,
+      STAND_PLAYER_HEIGTH,
+      PLAYER_WIDTH,
+    );
+    this.mesh.position.y = 0;
+    this.isRolling = false;
   }
 
   jump() {
-    if (this.canJump) {
+    if (!this.isJumping) {
       this.position.y += 0.1;
-      this.canJump ? (this.velocity += 8) : null;
-      this.canJump = false;
+      this.velocityY += 10;
+      this.isJumping = true;
+      if (this.isRolling) {
+        this.run();
+      }
     }
   }
 
   roll() {
-    
+    if (!this.isRolling) {
+      this.isRollingSince = Date.now();
+      this.mesh.geometry.dispose();
+      this.mesh.geometry = new THREE.BoxGeometry(
+        PLAYER_WIDTH,
+        ROLLING_PLAYER_HEIGTH,
+        PLAYER_WIDTH,
+      );
+      this.mesh.position.y = -ROLLING_PLAYER_HEIGTH / 2;
+      this.isRolling = true;
+      this.velocityY += -8;
+    }
   }
 
+  strafe(direction) {
+    this.velocityX = 0;
+    this.velocityX += direction * 10;
+  }
 }
